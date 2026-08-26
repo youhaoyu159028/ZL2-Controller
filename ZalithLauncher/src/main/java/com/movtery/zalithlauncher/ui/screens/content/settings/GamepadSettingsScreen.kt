@@ -73,9 +73,12 @@ import com.movtery.zalithlauncher.ui.screens.NormalNavKey
 import com.movtery.zalithlauncher.ui.screens.content.settings.layouts.CardPosition
 import com.movtery.zalithlauncher.ui.screens.content.settings.layouts.IntSliderSettingsCard
 import com.movtery.zalithlauncher.ui.screens.content.settings.layouts.ListSettingsCard
+import com.movtery.zalithlauncher.ui.screens.content.settings.layouts.SettingsBackground
 import com.movtery.zalithlauncher.ui.screens.content.settings.layouts.SettingsCard
 import com.movtery.zalithlauncher.ui.screens.content.settings.layouts.SettingsCardColumn
+import com.movtery.zalithlauncher.ui.screens.content.settings.layouts.SliderSettingsLayout
 import com.movtery.zalithlauncher.ui.screens.content.settings.layouts.SwitchSettingsCard
+import com.movtery.zalithlauncher.ui.screens.content.settings.layouts.SwitchSettingsLayout
 import com.movtery.zalithlauncher.viewmodel.GamepadViewModel
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -125,75 +128,74 @@ fun GamepadSettingsScreen(
             isVisible = isVisible
         ) { scope ->
             animatedItem(scope) { yOffset ->
- SettingsCardColumn(
-    modifier = Modifier
-        .fillMaxWidth()
-        .offset { IntOffset(x = 0, y = yOffset.roundToPx()) }
-) {
-    val scope = rememberCoroutineScope()
-    val context = LocalContext.current
+                SettingsCardColumn(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .offset { IntOffset(x = 0, y = yOffset.roundToPx()) }
+                ) {
+                    val scope = rememberCoroutineScope()
+                    val context = LocalContext.current
 
-    SettingsCard(
-        modifier = Modifier.fillMaxWidth(),
-        position = CardPosition.Top,
-        title = stringResource(R.string.settings_gamepad_remapping_reset_title),
-        summary = stringResource(R.string.settings_gamepad_remapping_reset_summary),
-        onClick = {
-            scope.launch(Dispatchers.IO) {
-                val mmkv = remapperMMKV()
-                mmkv.clearAll()
-                withContext(Dispatchers.Main) {
-                    Toast.makeText(
-                        context,
-                        context.getString(R.string.settings_gamepad_remapping_reset_finished),
-                        Toast.LENGTH_SHORT
-                    ).show()
-                }
-            }
-        }
-    )
+                    SettingsCard(
+                        modifier = Modifier.fillMaxWidth(),
+                        position = CardPosition.Top,
+                        title = stringResource(R.string.settings_gamepad_remapping_reset_title),
+                        summary = stringResource(R.string.settings_gamepad_remapping_reset_summary),
+                        onClick = {
+                            scope.launch(Dispatchers.IO) {
+                                val mmkv = remapperMMKV()
+                                mmkv.clearAll()
+                                withContext(Dispatchers.Main) {
+                                    Toast.makeText(
+                                        context,
+                                        context.getString(R.string.settings_gamepad_remapping_reset_finished),
+                                        Toast.LENGTH_SHORT
+                                    ).show()
+                                }
+                            }
+                        }
+                    )
 
-    SwitchSettingsCard(
-        modifier = Modifier.fillMaxWidth(),
-        position = CardPosition.Middle,
-        unit = AllSettings.gamepadControl,
-        title = stringResource(R.string.settings_gamepad_title),
-        summary = stringResource(R.string.settings_gamepad_summary)
-    )
+                    SwitchSettingsCard(
+                        modifier = Modifier.fillMaxWidth(),
+                        position = CardPosition.Middle,
+                        unit = AllSettings.gamepadControl,
+                        title = stringResource(R.string.settings_gamepad_title),
+                        summary = stringResource(R.string.settings_gamepad_summary)
+                    )
 
-    // Native Controller Mode Toggle
-    SwitchSettingsLayout(
-        modifier = Modifier.fillMaxWidth(),
-        unit = AllSettings.gamepadNativeMode,
-        title = stringResource(R.string.settings_gamepad_native_mode_title),
-        summary = stringResource(R.string.settings_gamepad_native_mode_summary),
-        enabled = AllSettings.gamepadControl.state,
-        onCheckedChange = { enabled: Boolean ->
-            viewModel.applyControlMode(
-                if (enabled) GamepadControlMode.NATIVE_GAMEPAD 
-                else GamepadControlMode.KEYBOARD_EMULATION
-            )
-        }
-    )
+                    // Native Controller Mode Toggle
+                    SwitchSettingsLayout(
+                        modifier = Modifier.fillMaxWidth(),
+                        unit = AllSettings.gamepadNativeMode,
+                        title = stringResource(R.string.settings_gamepad_native_mode_title),
+                        summary = stringResource(R.string.settings_gamepad_native_mode_summary),
+                        enabled = AllSettings.gamepadControl.state,
+                        onCheckedChange = { enabled: Boolean ->
+                            viewModel.applyControlMode(
+                                if (enabled) GamepadControlMode.NATIVE_GAMEPAD
+                                else GamepadControlMode.KEYBOARD_EMULATION
+                            )
+                        }
+                    )
 
-    // Warning when native mode is enabled
-    if (AllSettings.gamepadNativeMode.state && AllSettings.gamepadControl.state) {
-        InfoCard(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = 8.dp, vertical = 4.dp),
-            text = stringResource(R.string.settings_gamepad_native_mode_warning),
-            icon = Icons.Outlined.Info,
-            backgroundColor = MaterialTheme.colorScheme.tertiaryContainer
-        )
-    }
-}
+                    // Warning when native mode is enabled
+                    if (AllSettings.gamepadNativeMode.state && AllSettings.gamepadControl.state) {
+                        InfoCard(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(horizontal = 8.dp, vertical = 4.dp),
+                            text = stringResource(R.string.settings_gamepad_native_mode_warning),
+                            icon = Icons.Outlined.Info,
+                            backgroundColor = MaterialTheme.colorScheme.tertiaryContainer
+                        )
+                    }
+
                     // Keyboard emulation settings (greyed out in native mode)
                     val isNativeMode = AllSettings.gamepadNativeMode.state
                     val emulationSettingsEnabled = AllSettings.gamepadControl.state && !isNativeMode
 
                     SliderSettingsLayout(
->>>>>>> 4a3ca462 (Add physical gamepad support for zalith launcher 2 - enabled by an option in the Gamepad settings called 'Native Controller Mode')
                         modifier = Modifier.fillMaxWidth(),
                         position = CardPosition.Middle,
                         unit = AllSettings.gamepadDeadZoneScale,
@@ -294,18 +296,10 @@ fun GamepadSettingsScreen(
                 items = GamepadMap.entries,
                 key = { it.identifier }
             ) { _, item, yOffset ->
-<<<<<<< HEAD
-                SettingsCard(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .offset { IntOffset(x = 0, y = yOffset.roundToPx()) },
-                    position = CardPosition.Single,
-=======
                 SettingsBackground(
                     modifier = Modifier
                         .offset { IntOffset(x = 0, y = yOffset.roundToPx()) }
                         .alpha(if (buttonMappingEnabled) 1f else 0.5f),
->>>>>>> 4a3ca462 (Add physical gamepad support for zalith launcher 2 - enabled by an option in the Gamepad settings called 'Native Controller Mode')
                     onClick = {
                         if (buttonMappingEnabled) {
                             operation = BindKeyOperation.OnBind(item)
