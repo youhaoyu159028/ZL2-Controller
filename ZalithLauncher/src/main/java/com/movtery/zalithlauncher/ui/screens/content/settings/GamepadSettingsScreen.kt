@@ -125,72 +125,69 @@ fun GamepadSettingsScreen(
             isVisible = isVisible
         ) { scope ->
             animatedItem(scope) { yOffset ->
-                SettingsCardColumn(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .offset { IntOffset(x = 0, y = yOffset.roundToPx()) }
-                ) {
-                    val scope = rememberCoroutineScope()
-                    val context = LocalContext.current
+ SettingsCardColumn(
+    modifier = Modifier
+        .fillMaxWidth()
+        .offset { IntOffset(x = 0, y = yOffset.roundToPx()) }
+) {
+    val scope = rememberCoroutineScope()
+    val context = LocalContext.current
 
-                    SettingsCard(
-                        modifier = Modifier.fillMaxWidth(),
-                        position = CardPosition.Top,
-                        title = stringResource(R.string.settings_gamepad_remapping_reset_title),
-                        summary = stringResource(R.string.settings_gamepad_remapping_reset_summary),
-                        onClick = {
-                            scope.launch(Dispatchers.IO) {
-                                val mmkv = remapperMMKV()
-                                mmkv.clearAll()
-                                withContext(Dispatchers.Main) {
-                                    Toast.makeText(
-                                        context,
-                                        context.getString(R.string.settings_gamepad_remapping_reset_finished),
-                                        Toast.LENGTH_SHORT
-                                    ).show()
-                                }
-                            }
-                        }
-                    )
+    SettingsCard(
+        modifier = Modifier.fillMaxWidth(),
+        position = CardPosition.Top,
+        title = stringResource(R.string.settings_gamepad_remapping_reset_title),
+        summary = stringResource(R.string.settings_gamepad_remapping_reset_summary),
+        onClick = {
+            scope.launch(Dispatchers.IO) {
+                val mmkv = remapperMMKV()
+                mmkv.clearAll()
+                withContext(Dispatchers.Main) {
+                    Toast.makeText(
+                        context,
+                        context.getString(R.string.settings_gamepad_remapping_reset_finished),
+                        Toast.LENGTH_SHORT
+                    ).show()
+                }
+            }
+        }
+    )
 
-                    SwitchSettingsCard(
-                        modifier = Modifier.fillMaxWidth(),
-                        position = CardPosition.Middle,
-                        unit = AllSettings.gamepadControl,
-                        title = stringResource(R.string.settings_gamepad_title),
-                        summary = stringResource(R.string.settings_gamepad_summary)
-                    )
+    SwitchSettingsCard(
+        modifier = Modifier.fillMaxWidth(),
+        position = CardPosition.Middle,
+        unit = AllSettings.gamepadControl,
+        title = stringResource(R.string.settings_gamepad_title),
+        summary = stringResource(R.string.settings_gamepad_summary)
+    )
 
-<<<<<<< HEAD
-                    IntSliderSettingsCard(
-=======
-                    // Native Controller Mode Toggle
-                    SwitchSettingsLayout(
-                        modifier = Modifier.fillMaxWidth(),
-                        unit = AllSettings.gamepadNativeMode,
-                        title = stringResource(R.string.settings_gamepad_native_mode_title),
-                        summary = stringResource(R.string.settings_gamepad_native_mode_summary),
-                        enabled = AllSettings.gamepadControl.state,
-                        onCheckedChange = { enabled: Boolean ->
-                            viewModel.applyControlMode(
-                                if (enabled) GamepadControlMode.NATIVE_GAMEPAD 
-                                else GamepadControlMode.KEYBOARD_EMULATION
-                            )
-                        }
-                    )
+    // Native Controller Mode Toggle
+    SwitchSettingsLayout(
+        modifier = Modifier.fillMaxWidth(),
+        unit = AllSettings.gamepadNativeMode,
+        title = stringResource(R.string.settings_gamepad_native_mode_title),
+        summary = stringResource(R.string.settings_gamepad_native_mode_summary),
+        enabled = AllSettings.gamepadControl.state,
+        onCheckedChange = { enabled: Boolean ->
+            viewModel.applyControlMode(
+                if (enabled) GamepadControlMode.NATIVE_GAMEPAD 
+                else GamepadControlMode.KEYBOARD_EMULATION
+            )
+        }
+    )
 
-                    // Warning when native mode is enabled
-                    if (AllSettings.gamepadNativeMode.state && AllSettings.gamepadControl.state) {
-                        InfoCard(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .padding(horizontal = 8.dp, vertical = 4.dp),
-                            text = stringResource(R.string.settings_gamepad_native_mode_warning),
-                            icon = Icons.Outlined.Info,
-                            backgroundColor = MaterialTheme.colorScheme.tertiaryContainer
-                        )
-                    }
-
+    // Warning when native mode is enabled
+    if (AllSettings.gamepadNativeMode.state && AllSettings.gamepadControl.state) {
+        InfoCard(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 8.dp, vertical = 4.dp),
+            text = stringResource(R.string.settings_gamepad_native_mode_warning),
+            icon = Icons.Outlined.Info,
+            backgroundColor = MaterialTheme.colorScheme.tertiaryContainer
+        )
+    }
+}
                     // Keyboard emulation settings (greyed out in native mode)
                     val isNativeMode = AllSettings.gamepadNativeMode.state
                     val emulationSettingsEnabled = AllSettings.gamepadControl.state && !isNativeMode
