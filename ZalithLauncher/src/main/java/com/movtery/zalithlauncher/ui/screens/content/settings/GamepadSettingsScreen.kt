@@ -86,7 +86,6 @@ import kotlinx.coroutines.withContext
 
 private sealed interface BindKeyOperation {
     data object None : BindKeyOperation
-    /** 展示键值绑定对话框，开始绑定键值 */
     data class OnBind(val map: GamepadMap) : BindKeyOperation
 }
 
@@ -99,15 +98,7 @@ fun GamepadSettingsScreen(
     val viewModel: GamepadViewModel = viewModel()
 
     var operation by remember { mutableStateOf<BindKeyOperation>(BindKeyOperation.None) }
-
-    /**
-     * 编辑手柄按键绑定：true为游戏内，false为菜单内
-     */
     var editKeyInGame by remember { mutableStateOf(true) }
-
-    /**
-     * 用于更新列表
-     */
     var refreshed by remember { mutableStateOf(false) }
 
     BindKeyOperation(
@@ -164,7 +155,6 @@ fun GamepadSettingsScreen(
                         summary = stringResource(R.string.settings_gamepad_summary)
                     )
 
-                    // Native Controller Mode Toggle
                     SwitchSettingsLayout(
                         modifier = Modifier.fillMaxWidth(),
                         unit = AllSettings.gamepadNativeMode,
@@ -179,7 +169,6 @@ fun GamepadSettingsScreen(
                         }
                     )
 
-                    // Warning when native mode is enabled
                     if (AllSettings.gamepadNativeMode.state && AllSettings.gamepadControl.state) {
                         InfoCard(
                             modifier = Modifier
@@ -191,7 +180,6 @@ fun GamepadSettingsScreen(
                         )
                     }
 
-                    // Keyboard emulation settings (greyed out in native mode)
                     val isNativeMode = AllSettings.gamepadNativeMode.state
                     val emulationSettingsEnabled = AllSettings.gamepadControl.state && !isNativeMode
 
@@ -253,7 +241,6 @@ fun GamepadSettingsScreen(
                 }
             }
 
-            // Button mapping section (greyed out in native mode)
             val buttonMappingEnabled = !AllSettings.gamepadNativeMode.state
 
             animatedItem(scope) { yOffset ->
@@ -265,27 +252,16 @@ fun GamepadSettingsScreen(
                         .alpha(if (buttonMappingEnabled) 1f else 0.5f),
                     horizontalArrangement = Arrangement.spacedBy(12.dp),
                 ) {
-                    //游戏内
                     CheckChip(
                         selected = editKeyInGame,
-                        label = {
-                            Text(text = stringResource(R.string.settings_gamepad_mapping_in_game))
-                        },
-                        onClick = {
-                            if (buttonMappingEnabled) editKeyInGame = true
-                        },
+                        label = { Text(text = stringResource(R.string.settings_gamepad_mapping_in_game)) },
+                        onClick = { if (buttonMappingEnabled) editKeyInGame = true },
                         enabled = buttonMappingEnabled
                     )
-
-                    //菜单内
                     CheckChip(
                         selected = editKeyInGame.not(),
-                        label = {
-                            Text(text = stringResource(R.string.settings_gamepad_mapping_in_menu))
-                        },
-                        onClick = {
-                            if (buttonMappingEnabled) editKeyInGame = false
-                        },
+                        label = { Text(text = stringResource(R.string.settings_gamepad_mapping_in_menu)) },
+                        onClick = { if (buttonMappingEnabled) editKeyInGame = false },
                         enabled = buttonMappingEnabled
                     )
                 }
@@ -394,12 +370,9 @@ private fun BindKeyOperation(
         is BindKeyOperation.None -> {}
         is BindKeyOperation.OnBind -> {
             val gamepad = operation.map
-
             val selectedKeys = remember(gamepad, editKeyInGame) {
-                val mapList = viewModel.findByMap(gamepad, inGame = editKeyInGame)?.toList() ?: emptyList()
-                mapList.toMutableList()
+                viewModel.findByMap(gamepad, inGame = editKeyInGame)?.toList()?.toMutableList() ?: mutableListOf()
             }
-
             GamepadBindingKeyboard(
                 selectedKeys = selectedKeys,
                 onKeyAdd = { key ->
